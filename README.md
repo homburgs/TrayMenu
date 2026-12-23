@@ -1,4 +1,5 @@
-# TrayMenu
+# Launch your scripts from the Windows tray. 
+## One PowerShell file, no install, plain text config.
 
 [German](README.de.md) | English
 
@@ -22,6 +23,22 @@ The user interface follows the Windows display language: German, English, French
 ```
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File TrayMenu.ps1 -Language fr
 ```
+
+## Autostart
+
+To launch TrayMenu when you sign in to Windows:
+
+1. Press `Win+R`, enter `shell:startup`, and confirm.
+2. In the folder that opens, right-click → New → Shortcut.
+3. Enter this location, using your own path to the script:
+
+   ```
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Path\to\TrayMenu.ps1"
+   ```
+
+4. Name the shortcut `TrayMenu`.
+
+A console window may flash briefly at startup. To reduce this, set Run to "Minimized" in the shortcut's properties. To turn autostart off, delete the shortcut.
 
 ## Usage
 

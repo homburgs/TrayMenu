@@ -1,4 +1,5 @@
-# TrayMenu
+# Launch your scripts from the Windows tray.
+## One PowerShell file, no install, plain text config.
 
 German | [English](README.md)
 
@@ -22,6 +23,22 @@ Die Oberfläche folgt der Windows-Anzeigesprache: Deutsch, Englisch, Französisc
 ```
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File TrayMenu.ps1 -Language fr
 ```
+
+## Autostart
+
+So startet TrayMenu bei der Windows-Anmeldung automatisch:
+
+1. `Win+R` drücken, `shell:startup` eingeben und bestätigen.
+2. Im geöffneten Ordner: Rechtsklick → Neu → Verknüpfung.
+3. Als Speicherort eintragen, mit dem eigenen Pfad zum Skript:
+
+   ```
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Pfad\zu\TrayMenu.ps1"
+   ```
+
+4. Die Verknüpfung `TrayMenu` nennen.
+
+Beim Start kann kurz ein Konsolenfenster aufblitzen. Um das zu verringern, in den Eigenschaften der Verknüpfung unter Ausführen „Minimiert“ wählen. Zum Abschalten des Autostarts die Verknüpfung löschen.
 
 ## Bedienung
 
