@@ -1,13 +1,13 @@
 # TrayMenu
 
-German | [English](README.en.md)
+[German](README.de.md) | English
 
-Tray-Icon für Windows, über dessen Menü sich eigene CMD-Dateien per Klick starten lassen.
+Windows tray icon with a menu for launching your own CMD files with a click.
 
-## Voraussetzungen
+## Requirements
 
-- Windows mit PowerShell 5.1 (in Windows enthalten)
-- `TrayMenu.ps1` und `TrayMenu.ico` im selben Ordner
+- Windows with PowerShell 5.1 (included in Windows)
+- `TrayMenu.ps1` and `TrayMenu.ico` in the same folder
 
 ## Start
 
@@ -15,38 +15,38 @@ Tray-Icon für Windows, über dessen Menü sich eigene CMD-Dateien per Klick sta
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File TrayMenu.ps1
 ```
 
-Das Konsolenfenster bleibt belegt, bis das Programm beendet wird. Mit `-WindowStyle Hidden` vor `-File` läuft es ohne sichtbares Fenster.
+The console window stays occupied until the program exits. Add `-WindowStyle Hidden` before `-File` to run it without a visible window.
 
-## Bedienung
+## Usage
 
-Links- oder Rechtsklick auf das Icon öffnet das Menü. Unter den eigenen Einträgen stehen immer:
+Left-click or right-click the icon to open the menu. The user interface is in German. These entries always appear below your own:
 
-| Eintrag | Funktion |
-|---------|----------|
-| Konfiguration | Öffnet die Konfigurationsdatei in Notepad |
-| Neu laden | Übernimmt Änderungen an der Konfiguration |
-| Beenden | Beendet das Programm |
+| Entry | Function |
+|-------|----------|
+| Konfiguration (Configuration) | Opens the configuration file in Notepad |
+| Neu laden (Reload) | Applies changes made to the configuration |
+| Beenden (Exit) | Exits the program |
 
-Kein Icon zu sehen? Windows 11 blendet neue Icons oft aus, sie liegen dann hinter dem Pfeil `^` neben der Uhr. Dauerhaft einblenden: Einstellungen → Personalisierung → Taskleiste → Weitere Taskleistensymbole.
+Can't see the icon? Windows 11 often hides new icons behind the `^` arrow next to the clock. To always show it: Settings → Personalization → Taskbar → Other system tray icons.
 
-## Konfiguration
+## Configuration
 
-Datei: `%USERPROFILE%\tray-menu.txt` (UTF-8). Fehlt sie, wird sie beim Start mit Beispieleinträgen angelegt.
+File: `%USERPROFILE%\tray-menu.txt` (UTF-8). If it is missing, it is created with sample entries at startup.
 
 ```
-# Kommentar
-Build starten=C:\Scripts\build.cmd
+# Comment
+Start build=C:\Scripts\build.cmd
 ---
-Server starten=C:\Scripts\start server.cmd
+Start server=C:\Scripts\start server.cmd
 ```
 
-- `Name=Pfad`: Menüeintrag. Der Name darf kein `=` enthalten.
-- `---`: Trennlinie
-- `#` am Zeilenanfang: Kommentar
+- `Name=Path`: menu entry. The name must not contain `=`.
+- `---`: separator
+- `#` at the start of a line: comment
 
-Pfade vollständig und ohne Anführungszeichen angeben, auch wenn sie Leerzeichen enthalten. Umgebungsvariablen wie `%USERPROFILE%` werden nicht aufgelöst. Jede Datei startet mit ihrem eigenen Ordner als Arbeitsverzeichnis.
+Use full paths without quotation marks, even if they contain spaces. Environment variables such as `%USERPROFILE%` are not expanded. Each file starts with its own folder as the working directory.
 
-Ungültige Zeilen, fehlende Dateien und Startfehler meldet das Programm als Benachrichtigung.
+Invalid lines, missing files, and launch errors are reported as notifications.
 
 ## License
 

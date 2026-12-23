@@ -1,0 +1,53 @@
+# TrayMenu
+
+German | [English](README.md)
+
+Tray-Icon für Windows, über dessen Menü sich eigene CMD-Dateien per Klick starten lassen.
+
+## Voraussetzungen
+
+- Windows mit PowerShell 5.1 (in Windows enthalten)
+- `TrayMenu.ps1` und `TrayMenu.ico` im selben Ordner
+
+## Start
+
+```
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File TrayMenu.ps1
+```
+
+Das Konsolenfenster bleibt belegt, bis das Programm beendet wird. Mit `-WindowStyle Hidden` vor `-File` läuft es ohne sichtbares Fenster.
+
+## Bedienung
+
+Links- oder Rechtsklick auf das Icon öffnet das Menü. Unter den eigenen Einträgen stehen immer:
+
+| Eintrag | Funktion |
+|---------|----------|
+| Konfiguration | Öffnet die Konfigurationsdatei in Notepad |
+| Neu laden | Übernimmt Änderungen an der Konfiguration |
+| Beenden | Beendet das Programm |
+
+Kein Icon zu sehen? Windows 11 blendet neue Icons oft aus, sie liegen dann hinter dem Pfeil `^` neben der Uhr. Dauerhaft einblenden: Einstellungen → Personalisierung → Taskleiste → Weitere Taskleistensymbole.
+
+## Konfiguration
+
+Datei: `%USERPROFILE%\tray-menu.txt` (UTF-8). Fehlt sie, wird sie beim Start mit Beispieleinträgen angelegt.
+
+```
+# Kommentar
+Build starten=C:\Scripts\build.cmd
+---
+Server starten=C:\Scripts\start server.cmd
+```
+
+- `Name=Pfad`: Menüeintrag. Der Name darf kein `=` enthalten.
+- `---`: Trennlinie
+- `#` am Zeilenanfang: Kommentar
+
+Pfade vollständig und ohne Anführungszeichen angeben, auch wenn sie Leerzeichen enthalten. Umgebungsvariablen wie `%USERPROFILE%` werden nicht aufgelöst. Jede Datei startet mit ihrem eigenen Ordner als Arbeitsverzeichnis.
+
+Ungültige Zeilen, fehlende Dateien und Startfehler meldet das Programm als Benachrichtigung.
+
+## License
+
+Copyright (c) 2026 S. Homburg. Licensed under the [MIT License](LICENSE).
