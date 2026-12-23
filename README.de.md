@@ -17,6 +17,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File TrayMenu.ps1
 
 Das Konsolenfenster bleibt belegt, bis das Programm beendet wird. Mit `-WindowStyle Hidden` vor `-File` läuft es ohne sichtbares Fenster.
 
+Die Oberfläche folgt der Windows-Anzeigesprache: Deutsch, Englisch, Französisch, Italienisch oder Spanisch, bei jeder anderen Sprache Englisch. Zum Festlegen `-Language` mit `de`, `en`, `fr`, `it` oder `es` anhängen:
+
+```
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File TrayMenu.ps1 -Language fr
+```
+
 ## Bedienung
 
 Links- oder Rechtsklick auf das Icon öffnet das Menü. Unter den eigenen Einträgen stehen immer:

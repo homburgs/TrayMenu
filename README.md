@@ -17,15 +17,21 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File TrayMenu.ps1
 
 The console window stays occupied until the program exits. Add `-WindowStyle Hidden` before `-File` to run it without a visible window.
 
+The user interface follows the Windows display language: German, English, French, Italian, or Spanish; English for any other language. To choose one yourself, append `-Language` with `de`, `en`, `fr`, `it`, or `es`:
+
+```
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File TrayMenu.ps1 -Language fr
+```
+
 ## Usage
 
-Left-click or right-click the icon to open the menu. The user interface is in German. These entries always appear below your own:
+Left-click or right-click the icon to open the menu. These entries always appear below your own:
 
 | Entry | Function |
 |-------|----------|
-| Konfiguration (Configuration) | Opens the configuration file in Notepad |
-| Neu laden (Reload) | Applies changes made to the configuration |
-| Beenden (Exit) | Exits the program |
+| Configuration | Opens the configuration file in Notepad |
+| Reload | Applies changes made to the configuration |
+| Exit | Exits the program |
 
 Can't see the icon? Windows 11 often hides new icons behind the `^` arrow next to the clock. To always show it: Settings → Personalization → Taskbar → Other system tray icons.
 

@@ -21,8 +21,10 @@ This blocks in the WinForms message loop until "Beenden" is chosen in the tray m
 - **Click handlers**: the target path is stored in the menu item's `Tag` and read from the event sender, instead of being captured from a loop variable.
 - **Left click**: `NotifyIcon` only opens its menu on right click, so a `MouseUp` handler calls the private WinForms method `ShowContextMenu` via reflection. `ContextMenuStrip.Show()` would not close when clicking elsewhere.
 - **Icon**: `TrayMenu.ico` is loaded from the script's folder and must be shipped with it. Sizes below 256 px are stored as BMP, because .NET Framework failed to draw some PNG entries.
-- **Script-scope state**: functions use `$configFile` and `$notifyIcon` from script scope. `$notifyIcon` must exist before `Update-Menu` is called, because config errors are reported through its balloon tips (`Show-ErrorMessage`).
+- **Languages**: `$text` holds the texts for the active language (de, en, fr, it, es), picked at startup from `-Language`, else the Windows display language, else English. An existing config file is never translated; only the generated samples depend on the language.
+- **Script-scope state**: functions use `$configFile`, `$text` and `$notifyIcon` from script scope. `$notifyIcon` must exist before `Update-Menu` is called, because config errors are reported through its balloon tips (`Show-ErrorMessage`).
 
 ## Conventions
 
-UI texts are German, with umlauts transliterated in the source (`Ungueltige`).
+- UI texts live in `$translations` and are written with real accents. A new text needs a key in all five languages. Comments are German, with umlauts transliterated (`ungueltige`).
+- `TrayMenu.ps1` must stay UTF-8 **with BOM**; without it, Windows PowerShell 5.1 misreads the accents.
