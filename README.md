@@ -42,7 +42,7 @@ A console window may flash briefly at startup. To reduce this, set Run to "Minim
 
 ## Usage
 
-Left-click or right-click the icon to open the menu. These entries always appear below your own:
+Left-click or right-click the icon, or press `Alt+M`, to open the menu at the icon. The [shortcut can be changed](#keyboard-shortcut). These entries always appear below your own:
 
 | Entry | Function |
 |-------|----------|
@@ -58,18 +58,33 @@ File: `%USERPROFILE%\tray-menu.txt` (UTF-8). If it is missing, it is created wit
 
 ```
 # Comment
+@hotkey=Alt+M
 Start build=C:\Scripts\build.cmd
 ---
-Start server=C:\Scripts\start server.cmd
+Server:
+    Start server=C:\Scripts\start server.cmd
+    ---
+    Database:
+        Backup=C:\Scripts\backup.cmd
 ```
 
 - `Name=Path`: menu entry. The name must not contain `=`.
-- `---`: separator
+- `Name:`: submenu. The more deeply indented lines below belong to it. Submenus can be nested to any depth.
+- `---`: separator, also inside submenus
 - `#` at the start of a line: comment
+- `@hotkey=`: [keyboard shortcut](#keyboard-shortcut) that opens the menu
+
+Indent with spaces or tabs; a tab counts as four spaces.
 
 Use full paths without quotation marks, even if they contain spaces. Environment variables such as `%USERPROFILE%` are not expanded. Each file starts with its own folder as the working directory.
 
 Invalid lines, missing files, and launch errors are reported as notifications.
+
+### Keyboard shortcut
+
+`@hotkey=` takes one or more of `Ctrl`, `Alt`, `Shift`, and `Win` plus a key, for example `Ctrl+Alt+M` or `Win+F9`. Without this line, `Alt+M` applies; `@hotkey=none` turns the shortcut off. Choose Reload to apply changes.
+
+The shortcut works system-wide, so other programs no longer receive it. If it is invalid or already in use, a notification appears and no shortcut is active.
 
 ## License
 

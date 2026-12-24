@@ -42,7 +42,7 @@ Beim Start kann kurz ein Konsolenfenster aufblitzen. Um das zu verringern, in de
 
 ## Bedienung
 
-Links- oder Rechtsklick auf das Icon öffnet das Menü. Unter den eigenen Einträgen stehen immer:
+Links- oder Rechtsklick auf das Icon oder `Alt+M` öffnet das Menü am Icon. Die [Tastenkombination ist änderbar](#tastenkombination). Unter den eigenen Einträgen stehen immer:
 
 | Eintrag | Funktion |
 |---------|----------|
@@ -58,18 +58,33 @@ Datei: `%USERPROFILE%\tray-menu.txt` (UTF-8). Fehlt sie, wird sie beim Start mit
 
 ```
 # Kommentar
+@hotkey=Alt+M
 Build starten=C:\Scripts\build.cmd
 ---
-Server starten=C:\Scripts\start server.cmd
+Server:
+    Server starten=C:\Scripts\start server.cmd
+    ---
+    Datenbank:
+        Backup=C:\Scripts\backup.cmd
 ```
 
 - `Name=Pfad`: Menüeintrag. Der Name darf kein `=` enthalten.
-- `---`: Trennlinie
+- `Name:`: Untermenü. Die tiefer eingerückten Zeilen darunter gehören dazu. Untermenüs lassen sich beliebig tief verschachteln.
+- `---`: Trennlinie, auch in Untermenüs
 - `#` am Zeilenanfang: Kommentar
+- `@hotkey=`: [Tastenkombination](#tastenkombination) zum Öffnen des Menüs
+
+Zum Einrücken Leerzeichen oder Tabs verwenden, ein Tab zählt als vier Leerzeichen.
 
 Pfade vollständig und ohne Anführungszeichen angeben, auch wenn sie Leerzeichen enthalten. Umgebungsvariablen wie `%USERPROFILE%` werden nicht aufgelöst. Jede Datei startet mit ihrem eigenen Ordner als Arbeitsverzeichnis.
 
 Ungültige Zeilen, fehlende Dateien und Startfehler meldet das Programm als Benachrichtigung.
+
+### Tastenkombination
+
+`@hotkey=` erwartet mindestens eine der Tasten `Ctrl`, `Alt`, `Shift`, `Win` und dazu eine weitere Taste, zum Beispiel `Ctrl+Alt+M` oder `Win+F9`. Ohne diese Zeile gilt `Alt+M`, `@hotkey=none` schaltet die Tastenkombination ab. Änderungen gelten nach „Neu laden“.
+
+Die Tastenkombination gilt systemweit, andere Programme empfangen sie dann nicht mehr. Ist sie ungültig oder schon belegt, erscheint eine Benachrichtigung und keine Tastenkombination ist aktiv.
 
 ## License
 

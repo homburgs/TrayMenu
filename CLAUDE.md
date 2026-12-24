@@ -16,13 +16,15 @@ This blocks in the WinForms message loop until "Beenden" is chosen in the tray m
 
 ## Architecture
 
-- **Config lives outside the repo**: `%USERPROFILE%\tray-menu.txt` (UTF-8), created with sample entries on first start if missing. One entry per line: `Name=Path`, `---` for a separator, `#` for a comment. Lines are split at the first `=` only, so paths may contain `=` but names may not.
+- **Config lives outside the repo**: `%USERPROFILE%\tray-menu.txt` (UTF-8), created with sample entries on first start if missing. One entry per line: `Name=Path`, `Name:` for a submenu, `---` for a separator, `#` for a comment, `@hotkey=Alt+M` for the shortcut. Lines are split at the first `=` only, so paths may contain `=` but names may not.
+- **Submenus**: more deeply indented lines belong to the `Name:` line above them (tab = 4 spaces). `Update-Menu` keeps the open levels on a stack; blank lines and comments are skipped before the indentation is evaluated, so they never close a submenu.
 - **Reload**: `Update-Menu` builds a completely new `ContextMenuStrip` from the config and assigns it to `$notifyIcon`. It runs at startup and on "Neu laden"; the config file is not watched. The fixed entries (edit config, reload, exit) are appended after the configured ones.
 - **Click handlers**: the target path is stored in the menu item's `Tag` and read from the event sender, instead of being captured from a loop variable.
 - **Left click**: `NotifyIcon` only opens its menu on right click, so a `MouseUp` handler calls the private WinForms method `ShowContextMenu` via reflection. `ContextMenuStrip.Show()` would not close when clicking elsewhere.
+- **Hotkey**: `HotkeyWindow` (C# via `Add-Type`) is a hidden window that receives `WM_HOTKEY` from `RegisterHotKey` and opens the menu at the tray icon via `TrayIconMenu.Show`. That repeats what `ShowContextMenu` does (private WinForms members via reflection), but with the position from `Shell_NotifyIconGetRect` instead of the mouse pointer; `ShowContextMenu` is the fallback. `Update-Menu` calls `Set-Hotkey` on every reload; without an `@hotkey` line `$defaultHotkey` applies.
 - **Icon**: `TrayMenu.ico` is loaded from the script's folder and must be shipped with it. Sizes below 256 px are stored as BMP, because .NET Framework failed to draw some PNG entries.
 - **Languages**: `$text` holds the texts for the active language (de, en, fr, it, es), picked at startup from `-Language`, else the Windows display language, else English. An existing config file is never translated; only the generated samples depend on the language.
-- **Script-scope state**: functions use `$configFile`, `$text` and `$notifyIcon` from script scope. `$notifyIcon` must exist before `Update-Menu` is called, because config errors are reported through its balloon tips (`Show-ErrorMessage`).
+- **Script-scope state**: functions use `$configFile`, `$defaultHotkey`, `$text`, `$notifyIcon` and `$hotkeyWindow` from script scope. `$notifyIcon` and `$hotkeyWindow` must exist before `Update-Menu` is called, because it registers the hotkey and reports config errors through the icon's balloon tips (`Show-ErrorMessage`).
 
 ## Conventions
 
