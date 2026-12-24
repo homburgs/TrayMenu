@@ -5,6 +5,8 @@ German | [English](README.md)
 
 Tray-Icon für Windows, über dessen Menü sich eigene CMD-Dateien per Klick starten lassen.
 
+![Demo: Alt+M opens the tray menu, a submenu entry starts a server, and the page loads in the browser](docs/demo.gif)
+
 ## Voraussetzungen
 
 - Windows mit PowerShell 5.1 (in Windows enthalten)

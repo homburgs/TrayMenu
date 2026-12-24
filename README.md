@@ -5,6 +5,8 @@
 
 Windows tray icon with a menu for launching your own CMD files with a click.
 
+![Demo: Alt+M opens the tray menu, a submenu entry starts a server, and the page loads in the browser](docs/demo.gif)
+
 ## Requirements
 
 - Windows with PowerShell 5.1 (included in Windows)
