@@ -6,7 +6,6 @@
 [![License: MIT](https://img.shields.io/github/license/homburgs/TrayMenu)](LICENSE)
 [![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-5391FE)](#requirements)
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D4)](#requirements)
-[![UI languages: de, en, fr, it, es](https://img.shields.io/badge/UI-de%20%7C%20en%20%7C%20fr%20%7C%20it%20%7C%20es-8A2BE2)](#start)
 
 [German](README.de.md) | English
 
