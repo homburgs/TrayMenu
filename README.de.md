@@ -1,6 +1,13 @@
 # Launch your scripts from the Windows tray.
 ## One PowerShell file, no install, plain text config.
 
+[![Latest release](https://img.shields.io/github/v/release/homburgs/TrayMenu)](https://github.com/homburgs/TrayMenu/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/homburgs/TrayMenu/total)](https://github.com/homburgs/TrayMenu/releases)
+[![License: MIT](https://img.shields.io/github/license/homburgs/TrayMenu)](LICENSE)
+[![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-5391FE)](#voraussetzungen)
+[![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D4)](#voraussetzungen)
+[![UI languages: de, en, fr, it, es](https://img.shields.io/badge/UI-de%20%7C%20en%20%7C%20fr%20%7C%20it%20%7C%20es-8A2BE2)](#start)
+
 German | [English](README.md)
 
 Tray-Icon für Windows, über dessen Menü sich eigene CMD-Dateien, Ordner und URLs per Klick öffnen lassen.
