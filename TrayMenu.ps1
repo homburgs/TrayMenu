@@ -3,7 +3,7 @@
 
 <#
 .SYNOPSIS
-    Tray-Icon mit Menue zum Starten konfigurierter CMD-Dateien.
+    Tray-Icon mit Menue zum Starten konfigurierter CMD-Dateien, Ordner und URLs.
 
 .DESCRIPTION
     Zeigt ein Icon im Infobereich der Taskleiste. Links- oder Rechtsklick oeffnet das Menue,
@@ -11,13 +11,16 @@
     Das Skript laeuft, bis im Menue "Beenden" gewaehlt wird.
 
     Die Eintraege stehen in %USERPROFILE%\tray-menu.txt (UTF-8), eine Angabe pro Zeile:
-        Name=Pfad    Menueeintrag, getrennt wird am ersten "="
+        Name=Ziel    Menueeintrag, getrennt wird am ersten "=". Ziel ist eine Datei, ein Ordner oder eine URL.
+                     Mit Argumenten: Name="Pfad" Argumente. Umgebungsvariablen wie %USERPROFILE% werden aufgeloest.
         Name:        Untermenue, tiefer eingerueckte Zeilen gehoeren dazu (beliebig tief)
         ---          Trennlinie
         # Text       Kommentar
         @hotkey=...  Tastenkombination, z. B. Ctrl+Alt+M, oder none zum Abschalten
     Fehlt die Datei beim Start oder bei "Neu laden", wird sie mit Beispieleintraegen angelegt.
-    Aenderungen werden erst mit "Neu laden" uebernommen.
+    Aenderungen werden beim naechsten Oeffnen des Menues oder mit "Neu laden" uebernommen.
+
+    Umschalt+Klick auf einen Eintrag startet die Datei als Administrator.
 
     Laeuft das Programm in der Windows-Sitzung schon, beendet sich ein weiterer Start sofort.
 
@@ -98,19 +101,22 @@ public static class TrayIconMenu {
 
 $configFile = Join-Path $env:USERPROFILE 'tray-menu.txt'
 $defaultHotkey = 'Alt+M'
+$autostartLink = Join-Path ([Environment]::GetFolderPath('Startup')) 'TrayMenu.lnk'
 
 # Diese Datei muss UTF-8 mit BOM bleiben, sonst liest PowerShell 5.1 die Akzente falsch
 $translations = @{
     de = @{
         Configuration   = 'Konfiguration'
         Reload          = 'Neu laden'
+        Autostart       = 'Mit Windows starten'
+        AutostartFailed = 'Autostart nicht änderbar: {0}'
         Exit            = 'Beenden'
         FileNotFound    = 'Datei nicht gefunden: {0}'
         StartFailed     = 'Start fehlgeschlagen: {0}'
         InvalidLine     = 'Ungültige Zeile {0}: {1}'
         InvalidHotkey   = 'Ungültige Tastenkombination: {0}'
         HotkeyInUse     = 'Tastenkombination bereits belegt: {0}'
-        SampleFormat    = 'Format: Name=Pfad zur CMD-Datei'
+        SampleFormat    = 'Format: Name=Datei, Ordner oder URL, mit Argumenten: Name="Datei" Argumente'
         SampleSubmenu   = 'Untermenü: Name: (zugehörige Zeilen darunter einrücken)'
         SampleSeparator = 'Trennlinie: ---'
         SampleHotkey    = 'Tastenkombination zum Öffnen des Menüs (none = aus):'
@@ -121,13 +127,15 @@ $translations = @{
     en = @{
         Configuration   = 'Configuration'
         Reload          = 'Reload'
+        Autostart       = 'Start with Windows'
+        AutostartFailed = 'Could not change autostart: {0}'
         Exit            = 'Exit'
         FileNotFound    = 'File not found: {0}'
         StartFailed     = 'Launch failed: {0}'
         InvalidLine     = 'Invalid line {0}: {1}'
         InvalidHotkey   = 'Invalid keyboard shortcut: {0}'
         HotkeyInUse     = 'Keyboard shortcut already in use: {0}'
-        SampleFormat    = 'Format: Name=Path to the CMD file'
+        SampleFormat    = 'Format: Name=File, folder or URL, with arguments: Name="File" arguments'
         SampleSubmenu   = 'Submenu: Name: (indent its lines below)'
         SampleSeparator = 'Separator: ---'
         SampleHotkey    = 'Keyboard shortcut that opens the menu (none = off):'
@@ -138,13 +146,15 @@ $translations = @{
     fr = @{
         Configuration   = 'Configuration'
         Reload          = 'Recharger'
+        Autostart       = 'Lancer au démarrage de Windows'
+        AutostartFailed = 'Impossible de modifier le démarrage automatique : {0}'
         Exit            = 'Quitter'
         FileNotFound    = 'Fichier introuvable : {0}'
         StartFailed     = 'Échec du démarrage : {0}'
         InvalidLine     = 'Ligne {0} non valide : {1}'
         InvalidHotkey   = 'Raccourci clavier non valide : {0}'
         HotkeyInUse     = 'Raccourci clavier déjà utilisé : {0}'
-        SampleFormat    = 'Format : Nom=Chemin du fichier CMD'
+        SampleFormat    = 'Format : Nom=Fichier, dossier ou URL, avec arguments : Nom="Fichier" arguments'
         SampleSubmenu   = 'Sous-menu : Nom: (indenter ses lignes en dessous)'
         SampleSeparator = 'Séparateur : ---'
         SampleHotkey    = 'Raccourci clavier pour ouvrir le menu (none = désactivé) :'
@@ -155,13 +165,15 @@ $translations = @{
     it = @{
         Configuration   = 'Configurazione'
         Reload          = 'Ricarica'
+        Autostart       = 'Avvia con Windows'
+        AutostartFailed = 'Impossibile modificare l''avvio automatico: {0}'
         Exit            = 'Esci'
         FileNotFound    = 'File non trovato: {0}'
         StartFailed     = 'Avvio non riuscito: {0}'
         InvalidLine     = 'Riga {0} non valida: {1}'
         InvalidHotkey   = 'Scelta rapida non valida: {0}'
         HotkeyInUse     = 'Scelta rapida già in uso: {0}'
-        SampleFormat    = 'Formato: Nome=Percorso del file CMD'
+        SampleFormat    = 'Formato: Nome=File, cartella o URL, con argomenti: Nome="File" argomenti'
         SampleSubmenu   = 'Sottomenu: Nome: (far rientrare le righe sottostanti)'
         SampleSeparator = 'Separatore: ---'
         SampleHotkey    = 'Scelta rapida da tastiera per aprire il menu (none = disattivata):'
@@ -172,13 +184,15 @@ $translations = @{
     es = @{
         Configuration   = 'Configuración'
         Reload          = 'Recargar'
+        Autostart       = 'Iniciar con Windows'
+        AutostartFailed = 'No se pudo cambiar el inicio automático: {0}'
         Exit            = 'Salir'
         FileNotFound    = 'Archivo no encontrado: {0}'
         StartFailed     = 'Error al iniciar: {0}'
         InvalidLine     = 'Línea {0} no válida: {1}'
         InvalidHotkey   = 'Atajo de teclado no válido: {0}'
         HotkeyInUse     = 'Atajo de teclado ya en uso: {0}'
-        SampleFormat    = 'Formato: Nombre=Ruta del archivo CMD'
+        SampleFormat    = 'Formato: Nombre=Archivo, carpeta o URL, con argumentos: Nombre="Archivo" argumentos'
         SampleSubmenu   = 'Submenú: Nombre: (sangrar sus líneas debajo)'
         SampleSeparator = 'Separador: ---'
         SampleHotkey    = 'Atajo de teclado para abrir el menú (none = desactivado):'
@@ -215,16 +229,62 @@ function Show-ErrorMessage($message) {
     $notifyIcon.ShowBalloonTip(5000, 'CMD-Menu', $message, 'Error')
 }
 
-# Startet die Datei in ihrem eigenen Ordner als Arbeitsverzeichnis, ohne auf ihr Ende zu warten.
-function Start-CmdFile($path) {
-    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+# Oeffnet eine Datei, einen Ordner oder eine URL, ohne auf das Ende zu warten. Argumente nur bei "Pfad" Argumente.
+# Dateien starten in ihrem eigenen Ordner, mit $asAdmin nach UAC-Abfrage. Ordner und URLs ignorieren $asAdmin.
+function Start-Target($target, $asAdmin) {
+    $path, $arguments = if ($target -match '^"([^"]+)"\s*(.*)$') { $Matches[1], $Matches[2] } else { $target, '' }
+    $path = [Environment]::ExpandEnvironmentVariables($path)
+    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $startInfo.UseShellExecute = $true
+
+    if ($path -match '^[a-z][a-z0-9+.-]+://') {
+        $startInfo.FileName = $path
+    } elseif (Test-Path -LiteralPath $path -PathType Container) {
+        # Mit "\" am Ende, sonst koennte Windows statt "Tools" eine "Tools.cmd" daneben starten
+        $startInfo.FileName = $path.TrimEnd('\') + '\'
+    } elseif (Test-Path -LiteralPath $path -PathType Leaf) {
+        $startInfo.FileName = $path
+        $startInfo.Arguments = [Environment]::ExpandEnvironmentVariables($arguments)
+        $startInfo.WorkingDirectory = Split-Path -Parent $path
+        if ($asAdmin) {
+            $startInfo.Verb = 'runas'
+            # Mit Adminrechten kann das Arbeitsverzeichnis verloren gehen, daher wechselt cmd selbst dorthin
+            if ($path -match '\.(cmd|bat)$') {
+                $startInfo.FileName = $env:ComSpec
+                $startInfo.Arguments = '/s /c "pushd "{0}" && "{1}" {2}"' -f $startInfo.WorkingDirectory, $path, $startInfo.Arguments
+            }
+        }
+    } else {
         Show-ErrorMessage ($text.FileNotFound -f $path)
         return
     }
+
     try {
-        Start-Process -FilePath $path -WorkingDirectory (Split-Path -Parent $path) -ErrorAction Stop
+        [void][System.Diagnostics.Process]::Start($startInfo)
     } catch {
-        Show-ErrorMessage ($text.StartFailed -f $_.Exception.Message)
+        $cause = $_.Exception.GetBaseException()
+        # 1223: UAC-Abfrage vom Benutzer abgelehnt
+        if ($cause.NativeErrorCode -ne 1223) { Show-ErrorMessage ($text.StartFailed -f $cause.Message) }
+    }
+}
+
+# Schaltet den Autostart um: legt die Verknuepfung im Autostart-Ordner an oder loescht sie.
+function Switch-Autostart {
+    try {
+        if (Test-Path -LiteralPath $autostartLink) {
+            Remove-Item -LiteralPath $autostartLink -ErrorAction Stop
+            return
+        }
+        $link = (New-Object -ComObject WScript.Shell -ErrorAction Stop).CreateShortcut($autostartLink)
+        $link.TargetPath = Join-Path $PSHOME 'powershell.exe'
+        $link.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`""
+        if ($Language) { $link.Arguments += " -Language $Language" }
+        $link.WorkingDirectory = $PSScriptRoot
+        $link.IconLocation = Join-Path $PSScriptRoot 'TrayMenu.ico'
+        $link.WindowStyle = 7 # minimiert, damit kein Konsolenfenster aufblitzt
+        $link.Save()
+    } catch {
+        Show-ErrorMessage ($text.AutostartFailed -f $_.Exception.Message)
     }
 }
 
@@ -276,14 +336,18 @@ function Add-ConfiguredItem($parent, $line, $lineNumber, $problems) {
     }
 
     $item = $parent.Items.Add($name.Trim())
-    # Pfad am Eintrag ablegen: $path existiert beim spaeteren Klick nicht mehr
+    # Ziel am Eintrag ablegen: $path existiert beim spaeteren Klick nicht mehr
     $item.Tag = $path.Trim()
-    $item.add_Click({ param($source) Start-CmdFile $source.Tag })
+    $item.add_Click({
+        param($source)
+        Start-Target $source.Tag ([System.Windows.Forms.Control]::ModifierKeys -band [System.Windows.Forms.Keys]::Shift)
+    })
 }
 
-# Baut das Menue komplett neu aus der Konfiguration auf, beim Start und bei "Neu laden".
+# Baut das Menue komplett neu aus der Konfiguration auf, beim Start, bei "Neu laden" und nach Aenderungen.
 function Update-Menu {
     New-ConfigFileIfMissing
+    $script:configTime = [System.IO.File]::GetLastWriteTimeUtc($configFile)
 
     $menu = New-Object System.Windows.Forms.ContextMenuStrip
 
@@ -314,11 +378,23 @@ function Update-Menu {
     [void]$menu.Items.Add('-')
     $menu.Items.Add($text.Configuration).add_Click({ Start-Process notepad.exe "`"$configFile`"" })
     $menu.Items.Add($text.Reload).add_Click({ Update-Menu })
+    $autostartItem = $menu.Items.Add($text.Autostart)
+    $autostartItem.Checked = Test-Path -LiteralPath $autostartLink
+    $autostartItem.add_Click({
+        param($source)
+        Switch-Autostart
+        $source.Checked = Test-Path -LiteralPath $autostartLink
+    })
     $menu.Items.Add($text.Exit).add_Click({ [System.Windows.Forms.Application]::Exit() })
 
     $notifyIcon.ContextMenuStrip = $menu
     Set-Hotkey $hotkey $problems
     if ($problems.Count -gt 0) { Show-ErrorMessage ($problems -join "`n") }
+}
+
+# Vor jedem Oeffnen des Menues aufrufen. Eine geloeschte Datei hat ein anderes Datum und wird neu angelegt.
+function Update-MenuIfConfigChanged {
+    if ([System.IO.File]::GetLastWriteTimeUtc($configFile) -ne $configTime) { Update-Menu }
 }
 
 $notifyIcon = New-Object System.Windows.Forms.NotifyIcon
@@ -328,6 +404,8 @@ $notifyIcon.Visible = $true
 
 # Private Methode: ContextMenuStrip.Show() wuerde sich bei Klick ausserhalb nicht schliessen
 $showContextMenu = [System.Windows.Forms.NotifyIcon].GetMethod('ShowContextMenu', [System.Reflection.BindingFlags]'Instance, NonPublic')
+# MouseDown, weil das Menue bei Rechtsklick schon vor dem MouseUp-Ereignis offen ist
+$notifyIcon.add_MouseDown({ Update-MenuIfConfigChanged })
 $notifyIcon.add_MouseUp({
     param($source, $eventArgs)
     if ($eventArgs.Button -eq 'Left') { [void]$showContextMenu.Invoke($source, $null) }
@@ -335,6 +413,7 @@ $notifyIcon.add_MouseUp({
 
 $hotkeyWindow = New-Object HotkeyWindow
 $hotkeyWindow.add_Pressed({
+    Update-MenuIfConfigChanged
     # Ohne bekannte Icon-Position oeffnet das Menue am Mauszeiger
     if (-not [TrayIconMenu]::Show($notifyIcon)) { [void]$showContextMenu.Invoke($notifyIcon, $null) }
 })

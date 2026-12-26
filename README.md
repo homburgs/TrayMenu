@@ -3,7 +3,7 @@
 
 [German](README.de.md) | English
 
-Windows tray icon with a menu for launching your own CMD files with a click.
+Windows tray icon with a menu for launching your own CMD files, folders, and URLs with a click.
 
 ![Demo: Alt+M opens the tray menu, a submenu entry starts a server, and the page loads in the browser](docs/demo.gif)
 
@@ -30,19 +30,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File TrayMenu.ps1 -Language f
 
 ## Autostart
 
-To launch TrayMenu when you sign in to Windows:
+Choose "Start with Windows" in the menu to launch TrayMenu when you sign in to Windows. A check mark shows that autostart is on; choose the entry again to turn it off.
 
-1. Press `Win+R`, enter `shell:startup`, and confirm.
-2. In the folder that opens, right-click → New → Shortcut.
-3. Enter this location, using your own path to the script:
+The entry creates or deletes the shortcut `TrayMenu` in the startup folder (`Win+R`, `shell:startup`). A `-Language` passed at launch is kept. If you move the script, turn autostart off and on again.
 
-   ```
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Path\to\TrayMenu.ps1"
-   ```
-
-4. Name the shortcut `TrayMenu`.
-
-A console window may flash briefly at startup. To reduce this, set Run to "Minimized" in the shortcut's properties. To turn autostart off, delete the shortcut.
+A console window may flash briefly at startup.
 
 ## Usage
 
@@ -51,14 +43,17 @@ Left-click or right-click the icon, or press `Alt+M`, to open the menu at the ic
 | Entry | Function |
 |-------|----------|
 | Configuration | Opens the configuration file in Notepad |
-| Reload | Applies changes made to the configuration |
+| Reload | Applies changes made to the configuration immediately |
+| Start with Windows | Turns [autostart](#autostart) on or off |
 | Exit | Exits the program |
+
+Hold `Shift` while clicking an entry to run its file as administrator. This works for programs and CMD files; folders and URLs open normally.
 
 Can't see the icon? Windows 11 often hides new icons behind the `^` arrow next to the clock. To always show it: Settings → Personalization → Taskbar → Other system tray icons.
 
 ## Configuration
 
-File: `%USERPROFILE%\tray-menu.txt` (UTF-8). If it is missing, it is created with sample entries at startup or when you choose Reload.
+File: `%USERPROFILE%\tray-menu.txt` (UTF-8). If it is missing, it is created with sample entries at startup or when you choose Reload. Changes are applied the next time you open the menu.
 
 ```
 # Comment
@@ -69,10 +64,12 @@ Server:
     Start server=C:\Scripts\start server.cmd
     ---
     Database:
-        Backup=C:\Scripts\backup.cmd
+        Backup="%USERPROFILE%\Scripts\backup.cmd" --full
+Logs=C:\Logs
+Wiki=https://example.com/wiki
 ```
 
-- `Name=Path`: menu entry. The name must not contain `=`.
+- `Name=Target`: menu entry that opens a file, folder, or URL. The name must not contain `=`.
 - `Name:`: submenu. The more deeply indented lines below belong to it. Submenus can be nested to any depth.
 - `---`: separator, also inside submenus
 - `#` at the start of a line: comment
@@ -80,13 +77,13 @@ Server:
 
 Indent with spaces or tabs; a tab counts as four spaces.
 
-Use full paths without quotation marks, even if they contain spaces. Environment variables such as `%USERPROFILE%` are not expanded. Each file starts with its own folder as the working directory.
+Use full paths; spaces need no quotation marks. To pass arguments, put the path in quotation marks and the arguments after it: `Name="C:\Scripts\build.cmd" --clean`. Environment variables such as `%USERPROFILE%` are expanded. Each file starts with its own folder as the working directory.
 
 Invalid lines, missing files, and launch errors are reported as notifications. Problems in the configuration appear together in one notification, invalid lines with their line number; long notifications are cut off.
 
 ### Keyboard shortcut
 
-`@hotkey=` takes one or more of `Ctrl`, `Alt`, `Shift`, and `Win` plus a key, for example `Ctrl+Alt+M` or `Win+F9`. Without this line, `Alt+M` applies; `@hotkey=none` turns the shortcut off. Choose Reload to apply changes.
+`@hotkey=` takes one or more of `Ctrl`, `Alt`, `Shift`, and `Win` plus a key, for example `Ctrl+Alt+M` or `Win+F9`. Without this line, `Alt+M` applies; `@hotkey=none` turns the shortcut off. A changed shortcut takes effect the next time you open the menu or choose Reload.
 
 The shortcut works system-wide, so other programs no longer receive it. If it is invalid or already in use, a notification appears and no shortcut is active.
 

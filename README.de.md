@@ -3,7 +3,7 @@
 
 German | [English](README.md)
 
-Tray-Icon für Windows, über dessen Menü sich eigene CMD-Dateien per Klick starten lassen.
+Tray-Icon für Windows, über dessen Menü sich eigene CMD-Dateien, Ordner und URLs per Klick öffnen lassen.
 
 ![Demo: Alt+M opens the tray menu, a submenu entry starts a server, and the page loads in the browser](docs/demo.gif)
 
@@ -30,19 +30,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File TrayMenu.ps1 -Language f
 
 ## Autostart
 
-So startet TrayMenu bei der Windows-Anmeldung automatisch:
+„Mit Windows starten“ im Menü startet TrayMenu künftig bei der Windows-Anmeldung. Ein Häkchen zeigt, dass der Autostart aktiv ist, ein erneuter Klick schaltet ihn ab.
 
-1. `Win+R` drücken, `shell:startup` eingeben und bestätigen.
-2. Im geöffneten Ordner: Rechtsklick → Neu → Verknüpfung.
-3. Als Speicherort eintragen, mit dem eigenen Pfad zum Skript:
+Der Eintrag legt die Verknüpfung `TrayMenu` im Autostart-Ordner an (`Win+R`, `shell:startup`) oder löscht sie. Ein beim Start angegebenes `-Language` wird übernommen. Nach dem Verschieben des Skripts den Autostart einmal aus- und wieder einschalten.
 
-   ```
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Pfad\zu\TrayMenu.ps1"
-   ```
-
-4. Die Verknüpfung `TrayMenu` nennen.
-
-Beim Start kann kurz ein Konsolenfenster aufblitzen. Um das zu verringern, in den Eigenschaften der Verknüpfung unter Ausführen „Minimiert“ wählen. Zum Abschalten des Autostarts die Verknüpfung löschen.
+Beim Start kann kurz ein Konsolenfenster aufblitzen.
 
 ## Bedienung
 
@@ -51,14 +43,17 @@ Links- oder Rechtsklick auf das Icon oder `Alt+M` öffnet das Menü am Icon. Die
 | Eintrag | Funktion |
 |---------|----------|
 | Konfiguration | Öffnet die Konfigurationsdatei in Notepad |
-| Neu laden | Übernimmt Änderungen an der Konfiguration |
+| Neu laden | Übernimmt Änderungen an der Konfiguration sofort |
+| Mit Windows starten | Schaltet den [Autostart](#autostart) ein oder aus |
 | Beenden | Beendet das Programm |
+
+`Umschalt`+Klick auf einen Eintrag startet die Datei als Administrator. Das gilt für Programme und CMD-Dateien, Ordner und URLs öffnen sich normal.
 
 Kein Icon zu sehen? Windows 11 blendet neue Icons oft aus, sie liegen dann hinter dem Pfeil `^` neben der Uhr. Dauerhaft einblenden: Einstellungen → Personalisierung → Taskleiste → Weitere Taskleistensymbole.
 
 ## Konfiguration
 
-Datei: `%USERPROFILE%\tray-menu.txt` (UTF-8). Fehlt sie, wird sie beim Start oder bei „Neu laden“ mit Beispieleinträgen angelegt.
+Datei: `%USERPROFILE%\tray-menu.txt` (UTF-8). Fehlt sie, wird sie beim Start oder bei „Neu laden“ mit Beispieleinträgen angelegt. Änderungen gelten ab dem nächsten Öffnen des Menüs.
 
 ```
 # Kommentar
@@ -69,10 +64,12 @@ Server:
     Server starten=C:\Scripts\start server.cmd
     ---
     Datenbank:
-        Backup=C:\Scripts\backup.cmd
+        Backup="%USERPROFILE%\Scripts\backup.cmd" --full
+Logs=C:\Logs
+Wiki=https://example.com/wiki
 ```
 
-- `Name=Pfad`: Menüeintrag. Der Name darf kein `=` enthalten.
+- `Name=Ziel`: Menüeintrag, der eine Datei, einen Ordner oder eine URL öffnet. Der Name darf kein `=` enthalten.
 - `Name:`: Untermenü. Die tiefer eingerückten Zeilen darunter gehören dazu. Untermenüs lassen sich beliebig tief verschachteln.
 - `---`: Trennlinie, auch in Untermenüs
 - `#` am Zeilenanfang: Kommentar
@@ -80,13 +77,13 @@ Server:
 
 Zum Einrücken Leerzeichen oder Tabs verwenden, ein Tab zählt als vier Leerzeichen.
 
-Pfade vollständig und ohne Anführungszeichen angeben, auch wenn sie Leerzeichen enthalten. Umgebungsvariablen wie `%USERPROFILE%` werden nicht aufgelöst. Jede Datei startet mit ihrem eigenen Ordner als Arbeitsverzeichnis.
+Pfade vollständig angeben, Leerzeichen brauchen keine Anführungszeichen. Für Argumente den Pfad in Anführungszeichen setzen und die Argumente dahinter: `Name="C:\Scripts\build.cmd" --clean`. Umgebungsvariablen wie `%USERPROFILE%` werden aufgelöst. Jede Datei startet mit ihrem eigenen Ordner als Arbeitsverzeichnis.
 
 Ungültige Zeilen, fehlende Dateien und Startfehler meldet das Programm als Benachrichtigung. Probleme in der Konfiguration erscheinen gesammelt in einer Benachrichtigung, ungültige Zeilen mit Zeilennummer. Lange Benachrichtigungen werden gekürzt.
 
 ### Tastenkombination
 
-`@hotkey=` erwartet mindestens eine der Tasten `Ctrl`, `Alt`, `Shift`, `Win` und dazu eine weitere Taste, zum Beispiel `Ctrl+Alt+M` oder `Win+F9`. Ohne diese Zeile gilt `Alt+M`, `@hotkey=none` schaltet die Tastenkombination ab. Änderungen gelten nach „Neu laden“.
+`@hotkey=` erwartet mindestens eine der Tasten `Ctrl`, `Alt`, `Shift`, `Win` und dazu eine weitere Taste, zum Beispiel `Ctrl+Alt+M` oder `Win+F9`. Ohne diese Zeile gilt `Alt+M`, `@hotkey=none` schaltet die Tastenkombination ab. Eine geänderte Tastenkombination gilt ab dem nächsten Öffnen des Menüs oder nach „Neu laden“.
 
 Die Tastenkombination gilt systemweit, andere Programme empfangen sie dann nicht mehr. Ist sie ungültig oder schon belegt, erscheint eine Benachrichtigung und keine Tastenkombination ist aktiv.
 
