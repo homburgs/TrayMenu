@@ -20,6 +20,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File TrayMenu.ps1
 
 Das Konsolenfenster bleibt belegt, bis das Programm beendet wird. Mit `-WindowStyle Hidden` vor `-File` läuft es ohne sichtbares Fenster.
 
+TrayMenu läuft nur einmal pro Windows-Sitzung, ein weiterer Start bewirkt nichts.
+
 Die Oberfläche folgt der Windows-Anzeigesprache: Deutsch, Englisch, Französisch, Italienisch oder Spanisch, bei jeder anderen Sprache Englisch. Zum Festlegen `-Language` mit `de`, `en`, `fr`, `it` oder `es` anhängen:
 
 ```
@@ -56,7 +58,7 @@ Kein Icon zu sehen? Windows 11 blendet neue Icons oft aus, sie liegen dann hinte
 
 ## Konfiguration
 
-Datei: `%USERPROFILE%\tray-menu.txt` (UTF-8). Fehlt sie, wird sie beim Start mit Beispieleinträgen angelegt.
+Datei: `%USERPROFILE%\tray-menu.txt` (UTF-8). Fehlt sie, wird sie beim Start oder bei „Neu laden“ mit Beispieleinträgen angelegt.
 
 ```
 # Kommentar
@@ -80,7 +82,7 @@ Zum Einrücken Leerzeichen oder Tabs verwenden, ein Tab zählt als vier Leerzeic
 
 Pfade vollständig und ohne Anführungszeichen angeben, auch wenn sie Leerzeichen enthalten. Umgebungsvariablen wie `%USERPROFILE%` werden nicht aufgelöst. Jede Datei startet mit ihrem eigenen Ordner als Arbeitsverzeichnis.
 
-Ungültige Zeilen, fehlende Dateien und Startfehler meldet das Programm als Benachrichtigung.
+Ungültige Zeilen, fehlende Dateien und Startfehler meldet das Programm als Benachrichtigung. Probleme in der Konfiguration erscheinen gesammelt in einer Benachrichtigung, ungültige Zeilen mit Zeilennummer. Lange Benachrichtigungen werden gekürzt.
 
 ### Tastenkombination
 

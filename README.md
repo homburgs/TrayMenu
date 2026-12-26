@@ -20,6 +20,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File TrayMenu.ps1
 
 The console window stays occupied until the program exits. Add `-WindowStyle Hidden` before `-File` to run it without a visible window.
 
+TrayMenu runs only once per Windows session; starting it again has no effect.
+
 The user interface follows the Windows display language: German, English, French, Italian, or Spanish; English for any other language. To choose one yourself, append `-Language` with `de`, `en`, `fr`, `it`, or `es`:
 
 ```
@@ -56,7 +58,7 @@ Can't see the icon? Windows 11 often hides new icons behind the `^` arrow next t
 
 ## Configuration
 
-File: `%USERPROFILE%\tray-menu.txt` (UTF-8). If it is missing, it is created with sample entries at startup.
+File: `%USERPROFILE%\tray-menu.txt` (UTF-8). If it is missing, it is created with sample entries at startup or when you choose Reload.
 
 ```
 # Comment
@@ -80,7 +82,7 @@ Indent with spaces or tabs; a tab counts as four spaces.
 
 Use full paths without quotation marks, even if they contain spaces. Environment variables such as `%USERPROFILE%` are not expanded. Each file starts with its own folder as the working directory.
 
-Invalid lines, missing files, and launch errors are reported as notifications.
+Invalid lines, missing files, and launch errors are reported as notifications. Problems in the configuration appear together in one notification, invalid lines with their line number; long notifications are cut off.
 
 ### Keyboard shortcut
 

@@ -16,8 +16,10 @@
         ---          Trennlinie
         # Text       Kommentar
         @hotkey=...  Tastenkombination, z. B. Ctrl+Alt+M, oder none zum Abschalten
-    Fehlt die Datei, wird sie mit Beispieleintraegen angelegt.
+    Fehlt die Datei beim Start oder bei "Neu laden", wird sie mit Beispieleintraegen angelegt.
     Aenderungen werden erst mit "Neu laden" uebernommen.
+
+    Laeuft das Programm in der Windows-Sitzung schon, beendet sich ein weiterer Start sofort.
 
     TrayMenu.ico muss im selben Ordner wie das Skript liegen.
 
@@ -36,6 +38,14 @@ param(
     [ValidateSet('de', 'en', 'fr', 'it', 'es')]
     [string]$Language
 )
+
+# Nur eine Instanz pro Windows-Sitzung, der Mutex besteht bis zum Programmende
+$isFirstInstance = $false
+$instanceMutex = New-Object System.Threading.Mutex($false, 'Local\TrayMenu', [ref]$isFirstInstance)
+if (-not $isFirstInstance) {
+    $instanceMutex.Dispose()
+    return
+}
 
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -97,7 +107,7 @@ $translations = @{
         Exit            = 'Beenden'
         FileNotFound    = 'Datei nicht gefunden: {0}'
         StartFailed     = 'Start fehlgeschlagen: {0}'
-        InvalidLine     = 'Ungültige Zeile: {0}'
+        InvalidLine     = 'Ungültige Zeile {0}: {1}'
         InvalidHotkey   = 'Ungültige Tastenkombination: {0}'
         HotkeyInUse     = 'Tastenkombination bereits belegt: {0}'
         SampleFormat    = 'Format: Name=Pfad zur CMD-Datei'
@@ -114,7 +124,7 @@ $translations = @{
         Exit            = 'Exit'
         FileNotFound    = 'File not found: {0}'
         StartFailed     = 'Launch failed: {0}'
-        InvalidLine     = 'Invalid line: {0}'
+        InvalidLine     = 'Invalid line {0}: {1}'
         InvalidHotkey   = 'Invalid keyboard shortcut: {0}'
         HotkeyInUse     = 'Keyboard shortcut already in use: {0}'
         SampleFormat    = 'Format: Name=Path to the CMD file'
@@ -131,7 +141,7 @@ $translations = @{
         Exit            = 'Quitter'
         FileNotFound    = 'Fichier introuvable : {0}'
         StartFailed     = 'Échec du démarrage : {0}'
-        InvalidLine     = 'Ligne non valide : {0}'
+        InvalidLine     = 'Ligne {0} non valide : {1}'
         InvalidHotkey   = 'Raccourci clavier non valide : {0}'
         HotkeyInUse     = 'Raccourci clavier déjà utilisé : {0}'
         SampleFormat    = 'Format : Nom=Chemin du fichier CMD'
@@ -148,7 +158,7 @@ $translations = @{
         Exit            = 'Esci'
         FileNotFound    = 'File non trovato: {0}'
         StartFailed     = 'Avvio non riuscito: {0}'
-        InvalidLine     = 'Riga non valida: {0}'
+        InvalidLine     = 'Riga {0} non valida: {1}'
         InvalidHotkey   = 'Scelta rapida non valida: {0}'
         HotkeyInUse     = 'Scelta rapida già in uso: {0}'
         SampleFormat    = 'Formato: Nome=Percorso del file CMD'
@@ -165,7 +175,7 @@ $translations = @{
         Exit            = 'Salir'
         FileNotFound    = 'Archivo no encontrado: {0}'
         StartFailed     = 'Error al iniciar: {0}'
-        InvalidLine     = 'Línea no válida: {0}'
+        InvalidLine     = 'Línea {0} no válida: {1}'
         InvalidHotkey   = 'Atajo de teclado no válido: {0}'
         HotkeyInUse     = 'Atajo de teclado ya en uso: {0}'
         SampleFormat    = 'Formato: Nombre=Ruta del archivo CMD'
@@ -200,6 +210,8 @@ function New-ConfigFileIfMissing {
 
 # Zeigt einen Fehler als Benachrichtigung am Tray-Icon. $notifyIcon muss bereits existieren.
 function Show-ErrorMessage($message) {
+    # Windows zeigt hoechstens 255 Zeichen an
+    if ($message.Length -gt 255) { $message = $message.Substring(0, 252) + '...' }
     $notifyIcon.ShowBalloonTip(5000, 'CMD-Menu', $message, 'Error')
 }
 
@@ -217,7 +229,8 @@ function Start-CmdFile($path) {
 }
 
 # Ersetzt die systemweite Tastenkombination, z. B. "Ctrl+Alt+M". "none" schaltet sie ab.
-function Set-Hotkey($hotkey) {
+# Fehler kommen in die Liste $problems.
+function Set-Hotkey($hotkey, $problems) {
     $hotkeyWindow.Unregister()
     if ($hotkey -eq 'none') { return }
 
@@ -234,19 +247,19 @@ function Set-Hotkey($hotkey) {
     $key = [int]([Enum]::GetNames([System.Windows.Forms.Keys]) | Where-Object { $_ -eq $keyName } | ForEach-Object { [System.Windows.Forms.Keys]$_ })
     # Werte ueber 254 sind keine Tasten, sondern Modifier wie Keys.Alt
     if (-not $valid -or $key -lt 1 -or $key -gt 254) {
-        Show-ErrorMessage ($text.InvalidHotkey -f $hotkey)
+        $problems.Add(($text.InvalidHotkey -f $hotkey))
         return
     }
 
     # 0x4000 (MOD_NOREPEAT): Gedrueckthalten loest nur einmal aus
     if (-not $hotkeyWindow.Register($modifiers -bor 0x4000, $key)) {
-        Show-ErrorMessage ($text.HotkeyInUse -f $hotkey)
+        $problems.Add(($text.HotkeyInUse -f $hotkey))
     }
 }
 
-# Fuegt den Eintrag fuer eine (bereits getrimmte) Konfigurationszeile hinzu, ungueltige Zeilen werden gemeldet.
+# Fuegt den Eintrag fuer eine (bereits getrimmte) Konfigurationszeile hinzu, ungueltige Zeilen kommen in die Liste $problems.
 # $parent ist das Menue oder Untermenue. Gibt nur bei "Name:" etwas zurueck: das neue Untermenue.
-function Add-ConfiguredItem($parent, $line) {
+function Add-ConfiguredItem($parent, $line, $lineNumber, $problems) {
     if ($line -eq '---') {
         [void]$parent.Items.Add('-')
         return
@@ -258,7 +271,7 @@ function Add-ConfiguredItem($parent, $line) {
 
     $name, $path = $line.Split('=', 2)
     if (-not $path) {
-        Show-ErrorMessage ($text.InvalidLine -f $line)
+        $problems.Add(($text.InvalidLine -f $lineNumber, $line))
         return
     }
 
@@ -270,15 +283,21 @@ function Add-ConfiguredItem($parent, $line) {
 
 # Baut das Menue komplett neu aus der Konfiguration auf, beim Start und bei "Neu laden".
 function Update-Menu {
+    New-ConfigFileIfMissing
+
     $menu = New-Object System.Windows.Forms.ContextMenuStrip
 
     $hotkey = $defaultHotkey
+    # Gesammelt gemeldet, denn eine neue Benachrichtigung verdraengt die vorige
+    $problems = New-Object System.Collections.Generic.List[string]
+    $lineNumber = 0
 
     # Offene Ebenen, die innerste zuoberst. Das Menue selbst (-1) wird nie geschlossen.
     $levels = New-Object System.Collections.Stack
     $levels.Push(@{ Indent = -1; Menu = $menu })
 
     foreach ($rawLine in Get-Content -LiteralPath $configFile -Encoding UTF8) {
+        $lineNumber++
         $line = $rawLine.Trim()
         # Vor der Einrueckung pruefen: Leerzeilen und Kommentare schliessen kein Untermenue
         if ($line -eq '' -or $line.StartsWith('#')) { continue }
@@ -288,7 +307,7 @@ function Update-Menu {
         $indent = $expanded.Length - $expanded.TrimStart().Length
         while ($indent -le $levels.Peek().Indent) { [void]$levels.Pop() }
 
-        $submenu = Add-ConfiguredItem $levels.Peek().Menu $line
+        $submenu = Add-ConfiguredItem $levels.Peek().Menu $line $lineNumber $problems
         if ($null -ne $submenu) { $levels.Push(@{ Indent = $indent; Menu = $submenu }) }
     }
 
@@ -298,7 +317,8 @@ function Update-Menu {
     $menu.Items.Add($text.Exit).add_Click({ [System.Windows.Forms.Application]::Exit() })
 
     $notifyIcon.ContextMenuStrip = $menu
-    Set-Hotkey $hotkey
+    Set-Hotkey $hotkey $problems
+    if ($problems.Count -gt 0) { Show-ErrorMessage ($problems -join "`n") }
 }
 
 $notifyIcon = New-Object System.Windows.Forms.NotifyIcon
@@ -319,9 +339,9 @@ $hotkeyWindow.add_Pressed({
     if (-not [TrayIconMenu]::Show($notifyIcon)) { [void]$showContextMenu.Invoke($notifyIcon, $null) }
 })
 
-New-ConfigFileIfMissing
 Update-Menu
 
 # Blockiert, bis "Beenden" Application.Exit() aufruft
 [System.Windows.Forms.Application]::Run()
 $notifyIcon.Dispose()
+$instanceMutex.Dispose()
