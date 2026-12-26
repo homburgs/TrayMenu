@@ -325,8 +325,9 @@ function Add-ConfiguredItem($parent, $line, $lineNumber, $problems) {
         return
     }
 
+    # "&" verdoppeln, einzeln wuerde es den naechsten Buchstaben zur Zugriffstaste machen und verschwinden
     if ($line -match '^([^=]*[^=\s])\s*:$') {
-        return $parent.Items.Add($Matches[1]).DropDown
+        return $parent.Items.Add($Matches[1].Replace('&', '&&')).DropDown
     }
 
     $name, $path = $line.Split('=', 2)
@@ -335,7 +336,7 @@ function Add-ConfiguredItem($parent, $line, $lineNumber, $problems) {
         return
     }
 
-    $item = $parent.Items.Add($name.Trim())
+    $item = $parent.Items.Add($name.Trim().Replace('&', '&&'))
     # Ziel am Eintrag ablegen: $path existiert beim spaeteren Klick nicht mehr
     $item.Tag = $path.Trim()
     $item.add_Click({
@@ -387,7 +388,14 @@ function Update-Menu {
     })
     $menu.Items.Add($text.Exit).add_Click({ [System.Windows.Forms.Application]::Exit() })
 
+    $oldMenu = $notifyIcon.ContextMenuStrip
     $notifyIcon.ContextMenuStrip = $menu
+    if ($oldMenu -and $oldMenu.IsHandleCreated) {
+        # Erst nach dem laufenden Klick freigeben, "Neu laden" ist selbst ein Eintrag des alten Menues
+        [void]$oldMenu.BeginInvoke([Action[object]]{ param($closedMenu) $closedMenu.Dispose() }, $oldMenu)
+    } elseif ($oldMenu) {
+        $oldMenu.Dispose()
+    }
     Set-Hotkey $hotkey $problems
     if ($problems.Count -gt 0) { Show-ErrorMessage ($problems -join "`n") }
 }
