@@ -9,7 +9,7 @@
 
 German | [English](README.md)
 
-Tray-Icon für Windows, über dessen Menü sich eigene CMD-Dateien, Ordner und URLs per Klick öffnen lassen.
+Tray-Icon für Windows, über dessen Menü sich eigene Programme, Skripte, Ordner und URLs per Klick öffnen lassen.
 
 ![Demo: Alt+M opens the tray menu, a submenu entry starts a server, and the page loads in the browser](docs/demo.gif)
 
@@ -55,7 +55,7 @@ Links- oder Rechtsklick auf das Icon oder `Alt+M` öffnet das Menü am Icon. Die
 | Mit Windows starten | Schaltet den [Autostart](#autostart) ein oder aus |
 | Beenden | Beendet das Programm |
 
-`Umschalt`+Klick auf einen Eintrag startet die Datei als Administrator. Das gilt für Programme und CMD-Dateien, Ordner und URLs öffnen sich normal.
+`Umschalt`+Klick auf einen Eintrag startet die Datei als Administrator. Das gilt für Programme, CMD-Dateien und PowerShell-Skripte, Ordner und URLs öffnen sich normal.
 
 Kein Icon zu sehen? Windows 11 blendet neue Icons oft aus, sie liegen dann hinter dem Pfeil `^` neben der Uhr. Dauerhaft einblenden: Einstellungen → Personalisierung → Taskleiste → Weitere Taskleistensymbole.
 
@@ -85,7 +85,7 @@ Wiki=https://example.com/wiki
 
 Zum Einrücken Leerzeichen oder Tabs verwenden, ein Tab zählt als vier Leerzeichen.
 
-Pfade vollständig angeben, Leerzeichen brauchen keine Anführungszeichen. Für Argumente den Pfad in Anführungszeichen setzen und die Argumente dahinter: `Name="C:\Scripts\build.cmd" --clean`. Umgebungsvariablen wie `%USERPROFILE%` werden aufgelöst. Jede Datei startet mit ihrem eigenen Ordner als Arbeitsverzeichnis.
+Pfade vollständig angeben, Leerzeichen brauchen keine Anführungszeichen. Bei Programmen im `PATH` genügt der Name: `Editor=notepad.exe`. PowerShell-Skripte (`.ps1`) werden ausgeführt, nicht im Editor geöffnet. Für Argumente den Pfad in Anführungszeichen setzen und die Argumente dahinter: `Name="C:\Scripts\build.cmd" --clean`. Umgebungsvariablen wie `%USERPROFILE%` werden aufgelöst. Jede Datei startet mit ihrem eigenen Ordner als Arbeitsverzeichnis.
 
 Ungültige Zeilen, fehlende Dateien und Startfehler meldet das Programm als Benachrichtigung. Probleme in der Konfiguration erscheinen gesammelt in einer Benachrichtigung, ungültige Zeilen mit Zeilennummer. Lange Benachrichtigungen werden gekürzt.
 

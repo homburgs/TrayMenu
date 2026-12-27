@@ -9,7 +9,7 @@
 
 [German](README.de.md) | English
 
-Windows tray icon with a menu for launching your own CMD files, folders, and URLs with a click.
+Windows tray icon with a menu for launching your own programs, scripts, folders, and URLs with a click.
 
 ![Demo: Alt+M opens the tray menu, a submenu entry starts a server, and the page loads in the browser](docs/demo.gif)
 
@@ -55,7 +55,7 @@ Left-click or right-click the icon, or press `Alt+M`, to open the menu at the ic
 | Start with Windows | Turns [autostart](#autostart) on or off |
 | Exit | Exits the program |
 
-Hold `Shift` while clicking an entry to run its file as administrator. This works for programs and CMD files; folders and URLs open normally.
+Hold `Shift` while clicking an entry to run its file as administrator. This works for programs, CMD files, and PowerShell scripts; folders and URLs open normally.
 
 Can't see the icon? Windows 11 often hides new icons behind the `^` arrow next to the clock. To always show it: Settings → Personalization → Taskbar → Other system tray icons.
 
@@ -85,7 +85,7 @@ Wiki=https://example.com/wiki
 
 Indent with spaces or tabs; a tab counts as four spaces.
 
-Use full paths; spaces need no quotation marks. To pass arguments, put the path in quotation marks and the arguments after it: `Name="C:\Scripts\build.cmd" --clean`. Environment variables such as `%USERPROFILE%` are expanded. Each file starts with its own folder as the working directory.
+Use full paths; spaces need no quotation marks. For programs in the `PATH`, the name is enough: `Editor=notepad.exe`. PowerShell scripts (`.ps1`) are run, not opened in an editor. To pass arguments, put the path in quotation marks and the arguments after it: `Name="C:\Scripts\build.cmd" --clean`. Environment variables such as `%USERPROFILE%` are expanded. Each file starts with its own folder as the working directory.
 
 Invalid lines, missing files, and launch errors are reported as notifications. Problems in the configuration appear together in one notification, invalid lines with their line number; long notifications are cut off.
 

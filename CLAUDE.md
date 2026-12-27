@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Windows tray icon whose context menu opens user-configured files (mainly CMD), folders and URLs. PowerShell/WinForms, split into `TrayMenu.ps1` and `src/`, and merged into a single script for releases. There is no lint or test setup.
+Windows tray icon whose context menu opens user-configured programs, scripts, folders and URLs. PowerShell/WinForms, split into `TrayMenu.ps1` and `src/`, and merged into a single script for releases. There is no lint or test setup.
 
 ## Run
 
@@ -31,7 +31,7 @@ Writes the single-file version to `dist/` (git-ignored). `release.yml` runs it w
 - **Reload**: `Update-Menu` builds a completely new `ContextMenuStrip` from the config and assigns it to `$notifyIcon`. The old menu is disposed via `BeginInvoke`, because "Neu laden" is one of its own items and its click is still being processed. It runs at startup, on "Neu laden", and via `Update-MenuIfConfigChanged` when the menu is about to open and the config's write time differs from `$configTime`. That check hangs on `MouseDown` and the hotkey, because on right click WinForms opens the menu before `MouseUp` fires. The fixed entries (edit config, reload, autostart, exit) are appended after the configured ones.
 - **Config errors**: `Add-ConfiguredItem` and `Set-Hotkey` add their errors to the `$problems` list; `Update-Menu` shows them in a single balloon tip, because a new one replaces the previous one.
 - **Single instance**: a mutex (`Local\TrayMenu`) makes a second start in the same Windows session exit silently. Exit a running instance before testing changes.
-- **Targets**: `Start-Target` accepts a file, folder or `scheme://` URL and expands environment variables on click. Arguments are only recognized after a quoted path (`"path" args`), so unquoted paths may contain spaces. Shift+click runs files via the `runas` verb; CMD files then go through `cmd /c pushd`, because the working directory may get lost on elevation.
+- **Targets**: `Start-Target` accepts a file, folder or `scheme://` URL and expands environment variables on click. Names without a path are looked up in the `PATH`; `.ps1` files run via `powershell.exe -File`. Arguments are only recognized after a quoted path (`"path" args`), so unquoted paths may contain spaces. Shift+click runs files via the `runas` verb; CMD and `.ps1` files then go through `cmd /c pushd`, because the working directory may get lost on elevation.
 - **Autostart**: `Switch-Autostart` creates or deletes `TrayMenu.lnk` in the user's startup folder; its existence is the only state.
 - **Click handlers**: the target is stored in the menu item's `Tag` and read from the event sender, instead of being captured from a loop variable.
 - **Left click**: `NotifyIcon` only opens its menu on right click, so a `MouseUp` handler calls the private WinForms method `ShowContextMenu` via reflection. `ContextMenuStrip.Show()` would not close when clicking elsewhere.

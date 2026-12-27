@@ -10,6 +10,11 @@ function Show-ErrorMessage($message) {
 function Start-Target($target, $asAdmin) {
     $path, $arguments = if ($target -match '^"([^"]+)"\s*(.*)$') { $Matches[1], $Matches[2] } else { $target, '' }
     $path = [Environment]::ExpandEnvironmentVariables($path)
+    # Reiner Programmname wie "notepad.exe": im PATH suchen. Platzhalter ausschliessen, sonst startet "*" irgendetwas.
+    if ($path -notmatch '[\\/:*?\[\]]') {
+        $program = Get-Command -Name $path -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($program) { $path = $program.Path }
+    }
     $startInfo = New-Object System.Diagnostics.ProcessStartInfo
     $startInfo.UseShellExecute = $true
 
@@ -22,12 +27,17 @@ function Start-Target($target, $asAdmin) {
         $startInfo.FileName = $path
         $startInfo.Arguments = [Environment]::ExpandEnvironmentVariables($arguments)
         $startInfo.WorkingDirectory = Split-Path -Parent $path
+        # Windows wuerde PowerShell-Skripte nur im Editor oeffnen
+        if ($path -match '\.ps1$') {
+            $startInfo.FileName = Join-Path $PSHOME 'powershell.exe'
+            $startInfo.Arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" {1}' -f $path, $startInfo.Arguments
+        }
         if ($asAdmin) {
             $startInfo.Verb = 'runas'
             # Mit Adminrechten kann das Arbeitsverzeichnis verloren gehen, daher wechselt cmd selbst dorthin
-            if ($path -match '\.(cmd|bat)$') {
+            if ($path -match '\.(cmd|bat|ps1)$') {
+                $startInfo.Arguments = '/s /c "pushd "{0}" && "{1}" {2}"' -f $startInfo.WorkingDirectory, $startInfo.FileName, $startInfo.Arguments
                 $startInfo.FileName = $env:ComSpec
-                $startInfo.Arguments = '/s /c "pushd "{0}" && "{1}" {2}"' -f $startInfo.WorkingDirectory, $path, $startInfo.Arguments
             }
         }
     } else {
