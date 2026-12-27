@@ -16,7 +16,9 @@ Tray-Icon für Windows, über dessen Menü sich eigene CMD-Dateien, Ordner und U
 ## Voraussetzungen
 
 - Windows mit PowerShell 5.1 (in Windows enthalten)
-- `TrayMenu.ps1` und `TrayMenu.ico` im selben Ordner
+- `TrayMenu.ps1` und `TrayMenu.ico` im selben Ordner, beide sind im [Release-ZIP](https://github.com/homburgs/TrayMenu/releases/latest) enthalten
+
+Im Repository ist der Code auf `TrayMenu.ps1` und den Ordner `src` aufgeteilt. Beim Start aus einem Klon müssen beide zusammenbleiben. Alternativ erzeugt `build.ps1` die Version aus einer Datei im Ordner `dist`.
 
 ## Start
 

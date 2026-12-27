@@ -16,7 +16,9 @@ Windows tray icon with a menu for launching your own CMD files, folders, and URL
 ## Requirements
 
 - Windows with PowerShell 5.1 (included in Windows)
-- `TrayMenu.ps1` and `TrayMenu.ico` in the same folder
+- `TrayMenu.ps1` and `TrayMenu.ico` in the same folder, both included in the [release ZIP](https://github.com/homburgs/TrayMenu/releases/latest)
+
+In the repository, the code is split across `TrayMenu.ps1` and the `src` folder. To run it from a clone, keep both together, or run `build.ps1` to create the single-file version in `dist`.
 
 ## Start
 
